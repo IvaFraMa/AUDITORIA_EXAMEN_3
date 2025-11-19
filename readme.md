@@ -6,6 +6,7 @@
 **Ubicación:** Tacna, Tacna, Tacna, Perú   
 **Equipo Auditor:** Ivan Francisco Málaga Espinoza  
 **Fecha del informe:** 19/11/2025  
+**Link git hub:** https://github.com/IvaFraMa/AUDITORIA_EXAMEN_3.git
 
 
 ## ÍNDICE
@@ -23,19 +24,20 @@
 11. [Plan de Acción y Seguimiento](#11-plan-de-acción-y-seguimiento)  
 12. [Anexos](#12-anexos)  
 
-
+Para la ejecucion correcta debe ejecutar el database_setup.py dentro del contenedor del backend ej: docker exec auditoriahelpdeskia-backend-1 python database_setup.py
 
 ## 1. RESUMEN EJECUTIVO
 
-Este apartado se desarrolla al final de la auditoría realizada y es una descripción breve y concisa del propósito de la auditoría, principales hallazgos, conclusiones y recomendaciones más relevantes.
+La auditoría de código y funcionamiento del sistema CORPORATE EPIS PILOT concluye que el sistema cumple satisfactoriamente con sus objetivos funcionales principales, incluyendo la arquitectura RAG, el enrutamiento de intenciones y la creación de tickets.
 
+Se identificaron dos hallazgos principales de criticidad media a baja relacionados con la Gestión de Cambios y Configuración. El Hallazgo 02 (Desfase de Configuración del LLM) fue subsanado durante la auditoría. El Hallazgo 01 (Inicialización Manual de la DB) requiere atención para garantizar una implementación "lista para despliegue" sin intervención manual.
+
+En general, el sistema opera con un nivel de control Adecuado para ser un piloto, aunque se necesitan mejoras en la automatización del despliegue para alcanzar un nivel de producción robusto.
 
 
 ## 2. ANTECEDENTES
 
 El sistema auditado es CORPORATE EPIS PILOT, un Asistente de IA conversacional diseñado para entornos empresariales. Su propósito es optimizar la Mesa de Ayuda, utilizando una arquitectura RAG (Retrieval-Augmented Generation) basada en documentos privados para responder dudas.
-
-El sistema incorpora un Router de Intenciones para clasificar la solicitud del usuario (pregunta general, reporte de problema, despedida). Una característica clave es el Flujo de Conversación Guiado y el bucle de feedback que intenta resolver el problema con la base de conocimiento antes de proceder a la creación de un ticket.
 
 La pila tecnológica es completamente local y Open-Source, utilizando Ollama (modelo smollm:360m para la auditoría). El despliegue está listo para producción, con "dockerización" completa y manifiestos de Kubernetes. La funcionalidad crítica a validar es el registro de tickets en la base de datos (SQLite) mediante la acción ACTION_CREATE_TICKET.
 
@@ -52,48 +54,68 @@ Objetivos Específicos:
 
 - Evaluar la Integridad de Datos en el proceso de registro de tickets, verificando que los datos se persistan correctamente en la base de datos SQLite.
 
-- Revisar la Gestión de Cambios y Configuración mediante el análisis de la infraestructura de contenedores (Docker, docker-compose.yml) y la preparación para Kubernetes.
+ - Revisar la Gestión de Cambios y Configuración mediante el análisis de la infraestructura de contenedores (Docker, docker-compose.yml) y la preparación para Kubernetes.
 
 ## 4. ALCANCE DE LA AUDITORÍA
 
-- Ámbitos evaluados (tecnológico, organizacional, normativo, etc.)
-- Sistemas y procesos incluidos
-- Unidades o áreas auditadas
-- Periodo auditado
+Ámbitos evaluados: Tecnológico, Funcional y de Despliegue (DevOps).
 
+Sistemas y procesos incluidos:
 
+- Código fuente del Backend (Python, FastAPI, LangChain).
+
+ - Código fuente del Frontend (React, TypeScript).
+
+- Archivos de Infraestructura (Dockerfile, docker-compose.yml, manifiestos de orquestación).
+
+- Proceso funcional de Creación de Tickets por Acción y su registro en la DB.
+
+- Proceso de Persistencia de la Base de Datos (tickets.db) en el entorno de contenedores.
+
+Período auditado: El período cubre la revisión del código y la prueba de funcionamiento del sistema en el momento de la ejecución de la auditoría.
 
 ## 5. NORMATIVA Y CRITERIOS DE EVALUACIÓN
 
-Lista de normas, marcos de referencia o políticas aplicadas como base para la auditoría. Ejemplos:
+La auditoría se realiza en base a:
 
-- COBIT 2019  
-- ISO/IEC 27001:2022  
-- Ley de Protección de Datos Personales [local]  
-- Políticas internas de TI de la entidad
+1.  Requisitos de Operación del Examen: El sistema debe funcionar al 100% con el modelo smollm:360m y la persistencia de datos debe ser verificable.
+
+2. Criterios de Buenas Prácticas de Desarrollo de Agentes de IA: Evaluación del patrón de diseño robusto para agentes de IA (uso de ACTION_CREATE_TICKET).
+
+3. Marcos de Referencia (Sugeridos):
+
+    - COBIT 2019: Aplicable a los procesos de Gestión de Incidentes y Peticiones (AI08: Gestionar el conocimiento; DSS02: Gestionar los incidentes y peticiones de servicio).
+
+    - Políticas internas de TI: Basadas en la promesa de "Listo para Despliegue" (Docker, Kubernetes) y "CI/CD Automatizado".
 
 
 ## 6. METODOLOGÍA Y ENFOQUE
 
-Descripción del enfoque utilizado (basado en riesgos, cumplimiento, mixto) y métodos aplicados:
+Enfoque: Verificación Funcional y de Cumplimiento de Infraestructura (enfoque mixto basado en riesgos y cumplimiento).
 
-- Entrevistas con usuarios y responsables de TI  
-- Inspección de documentos y registros  
-- Pruebas técnicas (análisis de logs, escaneo de vulnerabilidades)  
-- Revisión de configuraciones  
-- Aplicación de listas de verificación
+Métodos aplicados:
+
+- Revisión de Configuraciones: Análisis del docker-compose.yml para validar la correcta vinculación de volúmenes y variables de entorno.
+
+- Pruebas Técnicas: Ejecución del sistema, prueba de conectividad (http://localhost:5173), y verificación de logs para confirmar el uso del modelo de IA correcto.
+
+- Pruebas Funcionales (Caja Negra): Interacción con el chatbot para validar el enrutamiento de intenciones, la respuesta RAG y, críticamente, el flujo completo hasta la Creación del Ticket.
+
+- Inspección de Registros (Evidencia): Acceso directo al archivo persistente tickets.db desde el host para confirmar la integridad y el registro de datos del ticket.
 
 
 ## 7. HALLAZGOS Y OBSERVACIONES
 
-Presentación detallada de los hallazgos, estructurados por áreas evaluadas. Cada hallazgo debe incluir:
-
-- Descripción del hallazgo  
-- Evidencia objetiva  
-- Grado de criticidad (alto, medio, bajo)  
-- Criterio vulnerado  
-- Causa y efecto
-
+1. Inicialización Manual de la DB: La tabla tickets no se crea automáticamente al levantar el contenedor por primera vez, requiriendo una ejecución manual (docker exec ... python database_setup.py) para inicializar la estructura de datos. Nota: La persistencia de datos (registro de tickets) fue verificada después de la ejecución manual.
+    - Objetivo relacionado: O.E. 3 (Integridad de Datos) y O.E. 4 (Gestión de Configuración)
+    - Evidencia: Evidencia 1.png
+    - Criterio vulnerado:Gestión de Cambios y Configuración
+    - Causa y efecto: Causa: El entrypoint del contenedor no incluye la ejecución de database_setup.py antes de iniciar main.py. Efecto: La base de datos no está lista para registrar tickets hasta una intervención manual, afectando la disponibilidad del servicio.
+2. Desfase en la Configuración del Modelo LLM: El código fuente (backend/main.py) estaba hardcodeado para usar el modelo llama3.1:8b, incumpliendo el requisito de usar smollm:360m. Nota: Este hallazgo fue subsanado durante la auditoría implementando la externalización de la configuración mediante variables de entorno.
+    - Objetivo relacionado: O.E. 1 (Integridad y Disponibilidad) y O.E. 4 (Gestión de Configuración
+    - Evidencia:
+    - Criterio vulnerado:Gestión de Cambios y Configuración
+    - Causa y efectoCausa: El modelo LLM no estaba externalizado a variables de entorno. Efecto: Falta de flexibilidad y dependencia de la reconstrucción del código para cambios de modelo.
 
 ## 8. ANÁLISIS DE RIESGOS
 
